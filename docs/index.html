@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Automation AI Agent — Demo online</title>
+<meta name="description" content="Demo estática de agente de automação com RAG, citações, aprovação humana e auditoria. Dados fictícios.">
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:24px}
+main{max-width:980px;margin:auto}h1{margin-bottom:4px}.sub{color:#94a3b8}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.box{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;flex:1;min-width:140px;text-align:center}
+.arrow{align-self:center;color:#38bdf8;font-weight:800}
+.card{background:#fff;color:#0f172a;border-radius:18px;padding:20px;margin:16px 0}
+textarea{width:100%;min-height:70px;border-radius:10px;padding:10px;box-sizing:border-box}
+button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+button.reject{background:#dc2626}button:disabled{opacity:.45}
+pre{background:#020617;color:#a5f3fc;padding:14px;border-radius:12px;overflow:auto;white-space:pre-wrap}
+.tag{display:inline-block;background:#e0f2fe;border-radius:999px;padding:3px 10px;margin:2px;font-size:.85em}
+a{color:#38bdf8}
+</style></head><body><main>
+<h1>🤖 Process Automation AI Agent</h1>
+<p class="sub">Demo online estática: triagem com RAG + citações, aprovação humana, execução e auditoria — dados fictícios, sem backend e sem custo.</p>
+<div class="flow">
+<div class="box">📥<br><b>Solicitação</b></div><div class="arrow">→</div>
+<div class="box">🔎<br><b>RAG + citações</b></div><div class="arrow">→</div>
+<div class="box">🧑‍⚖️<br><b>Aprovação humana</b></div><div class="arrow">→</div>
+<div class="box">⚙️<br><b>Execução</b></div><div class="arrow">→</div>
+<div class="box">🧾<br><b>Auditoria</b></div></div>
+
+<section class="card"><h2>1. Envie uma solicitação</h2>
+<textarea id="text">Preciso de reembolso de despesa de viagem</textarea><br>
+<button id="send">Triar solicitação</button>
+<p id="meta"></p><div id="citations"></div></section>
+
+<section class="card"><h2>2. Decisão humana</h2>
+<label><input type="checkbox" id="can" checked> Tenho permissão de aprovar (<code>can_approve</code>)</label><br>
+<button id="approve" disabled>Aprovar e executar</button>
+<button id="reject" class="reject" disabled>Rejeitar</button>
+<p class="sub">Desmarque a permissão para ver o bloqueio: estagiário vê, supervisor aprova.</p></section>
+
+<section class="card"><h2>3. Resultado e trilha de auditoria</h2><pre id="out">Aguardando solicitação…</pre></section>
+<p class="sub">Código e API completa: <a href="https://github.com/pabloperezdev/process-automation-ai-agent">github.com/pabloperezdev/process-automation-ai-agent</a></p>
+</main><script>
+const POLICIES=[
+ {id:'POL-001',title:'Reembolso de despesas',text:'Reembolsos acima de R$ 500 exigem aprovação do gestor e nota fiscal anexada.'},
+ {id:'POL-002',title:'Acesso a sistemas',text:'Concessão de acesso privilegiado exige aprovação humana e justificativa registrada.'},
+ {id:'POL-003',title:'Agendamento de manutenção',text:'Manutenção programada pode ser agendada automaticamente em janela fora do horário comercial.'},
+ {id:'POL-004',title:'Consulta de status',text:'Consultas de status são somente leitura e não exigem aprovação.'}];
+const RULES=[
+ ['reembolso','financeiro',true],['acesso','acesso',true],
+ ['manutencao','operacao',false],['status','consulta',false]];
+let current=null;
+const $=id=>document.getElementById(id);
+const norm=s=>s.toLowerCase().normalize('NFKD').replace(/[\u0300-\u036f]/g,'');
+const terms=s=>new Set(norm(s).match(/[a-z0-9]+/g)||[]);
+function retrieve(query){
+ const q=terms(query);
+ return POLICIES.map(doc=>{
+   const words=terms(doc.title+' '+doc.text);
+   const score=[...q].filter(w=>words.has(w)).length;
+   return {...doc,score};
+ }).filter(d=>d.score>0).sort((a,b)=>b.score-a.score).slice(0,2);
+}
+function log(req,event,actor='agent'){req.audit.push({at:new Date().toISOString(),event,actor});}
+function triage(text){
+ const req={text,id:Math.random().toString(16).slice(2,14),category:'geral',
+   requires_approval:false,status:'received',citations:[],audit:[]};
+ log(req,'received');
+ const n=norm(text);
+ for(const [keyword,category,approval] of RULES){
+   if(n.includes(keyword)){req.category=category;req.requires_approval=approval;break;}
+ }
+ req.citations=retrieve(text);
+ log(req,'classified:'+req.category);
+ req.status=req.requires_approval?'awaiting_approval':'approved_auto';
+ log(req,req.status);
+ return req;
+}
+function render(){
+ const meta=$('meta');meta.textContent='';
+ for(const label of [`categoria: ${current.category}`,`status: ${current.status}`,
+   `aprovação: ${current.requires_approval?'exigida':'automática'}`]){
+   const span=document.createElement('span');span.className='tag';span.textContent=label;meta.appendChild(span);
+ }
+ const box=$('citations');box.textContent='';
+ const h=document.createElement('h3');h.textContent='Fontes citadas (RAG)';box.appendChild(h);
+ for(const c of current.citations){
+   const p=document.createElement('p');
+   p.textContent=`📄 ${c.id} — ${c.title}: ${c.text} (score ${c.score})`;
+   box.appendChild(p);
+ }
+ const waiting=current.status==='awaiting_approval';
+ $('approve').disabled=!waiting;$('reject').disabled=!waiting;
+ $('out').textContent=JSON.stringify(current,null,2);
+}
+$('send').addEventListener('click',()=>{current=triage($('text').value);render();});
+function decide(approve){
+ if(!current||current.status!=='awaiting_approval')return;
+ if(!$('can').checked){$('out').textContent='⛔ usuário sem permissão de aprovação';return;}
+ current.status=approve?'executed':'rejected';
+ log(current,current.status,'supervisor.demo');
+ render();
+}
+$('approve').addEventListener('click',()=>decide(true));
+$('reject').addEventListener('click',()=>decide(false));
+</script></body></html>

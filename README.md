@@ -2,6 +2,9 @@
 
 Agente de triagem e execução de solicitações operacionais com **aprovação humana**, **RAG com citações**, **servidor MCP próprio**, **auditoria** e **evals** — 100% dados fictícios, roda offline, sem chave de LLM.
 
+**▶ Demo online:** https://pabloperezdev.github.io/process-automation-ai-agent/
+(versão estática no GitHub Pages, mesmo fluxo fictício, sem backend)
+
 ![Preview da demo](docs/demo-preview.svg)
 
 ![Arquitetura do fluxo](docs/architecture.svg)
@@ -38,7 +41,7 @@ python evals/run_evals.py
 - MCP só lê/registra; execução sensível passa pela API com aprovação.
 
 ## Roadmap
-PostgreSQL+pgvector, LangGraph com estado e retomada, UI React, observabilidade de custo/latência, deploy demo.
+PostgreSQL+pgvector, LangGraph com estado e retomada, UI React, observabilidade de custo/latência.
 
 ## Segurança/LGPD
 Dados fictícios, nenhum segredo no repo, conteúdo mínimo nas citações, auditoria append-only por solicitação.
