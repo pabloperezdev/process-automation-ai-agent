@@ -1,6 +1,9 @@
 from dataclasses import asdict
 
+from pathlib import Path
+
 from fastapi import FastAPI, HTTPException
+from fastapi.responses import FileResponse
 from pydantic import BaseModel, Field
 
 from .core import Request, decide, triage
@@ -17,6 +20,12 @@ class Decision(BaseModel):
     approve: bool
     approver: str
     can_approve: bool = False
+
+
+@app.get("/", include_in_schema=False)
+def demo_ui():
+    """Demo visual para recrutadores: fluxo completo no navegador."""
+    return FileResponse(Path(__file__).parent / "static" / "index.html")
 
 
 @app.get("/health")

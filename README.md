@@ -2,6 +2,10 @@
 
 Agente de triagem e execução de solicitações operacionais com **aprovação humana**, **RAG com citações**, **servidor MCP próprio**, **auditoria** e **evals** — 100% dados fictícios, roda offline, sem chave de LLM.
 
+![Preview da demo](docs/demo-preview.svg)
+
+![Arquitetura do fluxo](docs/architecture.svg)
+
 ## Problema
 Solicitações operacionais (reembolso, acesso, manutenção, status) chegam em texto livre. Automatizar sem controle é risco: ação sensível precisa de humano, decisão precisa de fonte e tudo precisa de trilha.
 
@@ -15,10 +19,12 @@ Solicitações operacionais (reembolso, acesso, manutenção, status) chegam em 
 ```bash
 pip install -r requirements.txt
 uvicorn app.main:app --reload
-curl -X POST localhost:8000/requests -H 'Content-Type: application/json' \
-  -d '{"text":"Preciso de reembolso de despesa"}'
+# Abra a demo visual: http://localhost:8000
 ```
-Ou `docker compose up --build`.
+Ou `docker compose up --build` e abra http://localhost:8000.
+
+Na demo: envie a solicitação, veja as citações do RAG, aprove/rejeite como humano
+(desmarque `can_approve` para ver o bloqueio) e confira a trilha de auditoria.
 
 ## Testes e evals
 ```bash

@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Process Automation AI Agent — Demo</title>
+<style>
+body{font-family:system-ui,sans-serif;background:#0f172a;color:#e2e8f0;margin:0;padding:24px}
+main{max-width:980px;margin:auto}h1{margin-bottom:4px}.sub{color:#94a3b8}
+.flow{display:flex;gap:8px;flex-wrap:wrap;margin:20px 0}.box{background:#1e293b;border:1px solid #334155;border-radius:14px;padding:14px;flex:1;min-width:140px;text-align:center}
+.arrow{align-self:center;color:#38bdf8;font-weight:800}
+.card{background:#fff;color:#0f172a;border-radius:18px;padding:20px;margin:16px 0}
+textarea{width:100%;min-height:70px;border-radius:10px;padding:10px;box-sizing:border-box}
+button{background:#0284c7;color:#fff;border:0;border-radius:10px;padding:11px 18px;font-weight:700;cursor:pointer;margin:6px 6px 0 0}
+button.reject{background:#dc2626}button:disabled{opacity:.45}
+pre{background:#020617;color:#a5f3fc;padding:14px;border-radius:12px;overflow:auto;white-space:pre-wrap}
+.tag{display:inline-block;background:#e0f2fe;border-radius:999px;padding:3px 10px;margin:2px;font-size:.85em}
+</style></head><body><main>
+<h1>🤖 Process Automation AI Agent</h1>
+<p class="sub">Triagem com RAG + citações, aprovação humana, execução e auditoria — dados fictícios, offline.</p>
+<div class="flow">
+<div class="box">📥<br><b>Solicitação</b></div><div class="arrow">→</div>
+<div class="box">🔎<br><b>RAG + citações</b></div><div class="arrow">→</div>
+<div class="box">🧑‍⚖️<br><b>Aprovação humana</b></div><div class="arrow">→</div>
+<div class="box">⚙️<br><b>Execução</b></div><div class="arrow">→</div>
+<div class="box">🧾<br><b>Auditoria</b></div></div>
+
+<section class="card"><h2>1. Envie uma solicitação</h2>
+<textarea id="text">Preciso de reembolso de despesa de viagem</textarea><br>
+<button onclick="send()">Triar solicitação</button>
+<p id="meta"></p><div id="citations"></div></section>
+
+<section class="card"><h2>2. Decisão humana</h2>
+<label><input type="checkbox" id="can" checked> Tenho permissão de aprovar (<code>can_approve</code>)</label><br>
+<button id="approve" onclick="decide(true)" disabled>Aprovar e executar</button>
+<button id="reject" class="reject" onclick="decide(false)" disabled>Rejeitar</button>
+<p class="sub">Desmarque a permissão para ver o bloqueio: estagiário vê, supervisor aprova.</p></section>
+
+<section class="card"><h2>3. Resultado e trilha de auditoria</h2><pre id="out">Aguardando solicitação…</pre></section>
+</main><script>
+let current=null;
+async function send(){
+ const r=await fetch('/requests',{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({text:document.getElementById('text').value})});
+ current=await r.json(); render();
+}
+async function decide(approve){
+ const r=await fetch(`/requests/${current.id}/decision`,{method:'POST',headers:{'Content-Type':'application/json'},
+  body:JSON.stringify({approve,approver:'supervisor.demo',can_approve:document.getElementById('can').checked})});
+ const data=await r.json();
+ if(!r.ok){document.getElementById('out').textContent='⛔ '+data.detail;return;}
+ current=data; render();
+}
+function render(){
+ document.getElementById('meta').innerHTML=
+  `<span class="tag">categoria: ${current.category}</span><span class="tag">status: ${current.status}</span>`+
+  `<span class="tag">aprovação: ${current.requires_approval?'exigida':'automática'}</span>`;
+ document.getElementById('citations').innerHTML='<h3>Fontes citadas (RAG)</h3>'+
+  current.citations.map(c=>`<p>📄 <b>${c.id}</b> — ${c.title}: ${c.text}</p>`).join('');
+ const waiting=current.status==='awaiting_approval';
+ document.getElementById('approve').disabled=!waiting;
+ document.getElementById('reject').disabled=!waiting;
+ document.getElementById('out').textContent=JSON.stringify(current,null,2);
+}
+</script></body></html>

@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="980" height="520" viewBox="0 0 980 520">
+<rect width="980" height="520" fill="#0f172a"/>
+<g font-family="system-ui,sans-serif">
+<text x="40" y="55" fill="#fff" font-size="30" font-weight="800">🤖 Process Automation AI Agent</text>
+<text x="40" y="88" fill="#94a3b8" font-size="17">Triagem com RAG + citações, aprovação humana, execução e auditoria</text>
+<rect x="40" y="115" width="900" height="150" rx="18" fill="#fff"/>
+<text x="70" y="155" fill="#0f172a" font-size="20" font-weight="700">1. Envie uma solicitação</text>
+<rect x="70" y="175" width="840" height="48" rx="10" fill="#f1f5f9" stroke="#cbd5e1"/>
+<text x="88" y="205" fill="#334155" font-size="17">Preciso de reembolso de despesa de viagem</text>
+<rect x="70" y="232" width="190" height="24" rx="8" fill="#0284c7"/><text x="92" y="249" fill="#fff" font-size="14" font-weight="700">Triar solicitação</text>
+<rect x="40" y="290" width="900" height="190" rx="18" fill="#fff"/>
+<text x="70" y="330" fill="#0f172a" font-size="20" font-weight="700">2. Fontes citadas e decisão humana</text>
+<text x="70" y="368" fill="#334155" font-size="17">📄 POL-001 — Reembolso de despesas: acima de R$ 500 exige aprovação do gestor.</text>
+<text x="70" y="400" fill="#334155" font-size="17">categoria: financeiro · status: awaiting_approval · aprovação: exigida</text>
+<rect x="70" y="425" width="210" height="34" rx="9" fill="#16a34a"/><text x="92" y="447" fill="#fff" font-size="15" font-weight="700">Aprovar e executar</text>
+<rect x="300" y="425" width="130" height="34" rx="9" fill="#dc2626"/><text x="335" y="447" fill="#fff" font-size="15" font-weight="700">Rejeitar</text>
+</g></svg>
